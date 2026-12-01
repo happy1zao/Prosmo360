@@ -1,12 +1,24 @@
 # Prosmo360
 
-Toolkit for the Osmo 360 (first generation) 2:1 dual-fisheye live preview and offline analysis:
-get the camera's preview stream on a PC — no phone app, no screen capture, no filming of a screen.
+Live 2:1 dual-fisheye preview, device reverse engineering and programmability tools for the
+Osmo 360 (1st gen): pull the camera preview stream on a PC without the phone app, screenshots or
+shooting the screen - plus controlled modifications of the stock GUI.
 
-> **Disclaimer**: for study and research only, on a device you legally own and are allowed to
-> modify. The techniques described only change the memory of a running process: nothing is
-> written to disk, nothing is flashed, and a service restart reverts everything. Not affiliated
-> with DJI.
+> **Disclaimer**: research and study only, on hardware you legally own and are allowed to modify.
+> Not affiliated with DJI.
+
+## Status
+
+| Item | State |
+|---|---|
+| 2:1 dual-fisheye live preview (relay / read-while-recording) | working |
+| 4K panorama frame-rate cell showing **100 / 120** | achieved, survives cold boot |
+| 8K60 | not achieved (no P60 key in the capability tree) |
+| Single-lens / panorama RAW (DNG) | not available |
+
+How the 4K frame-rate hack works, and the root causes behind its flakiness (`/etc` overlay vs.
+early systemd unit parsing, plus a 94 MB overlay partition filled by crash dumps), are documented
+in [4K panorama frame-rate 100/120](docs/fps-100-120.en.md).
 
 ## Quick start
 
@@ -14,59 +26,32 @@ get the camera's preview stream on a PC — no phone app, no screen capture, no 
 git clone https://github.com/happy1zao/osmo360-live-preview.git
 cd osmo360-live-preview
 py -3 -m pip install -r requirements.txt
-py -3 -c "import osmo360; print(osmo360.__version__)"
 ```
 
-Prerequisites: `adb` and `ffmpeg` on PATH (or set `ADB` / `FFMPEG` env vars); camera rooted.
-Set the device serial via `ADB_SERIAL`; leave it empty for a single device.
-
-### Relay preview (Windows one-click)
+Requires `adb` and `ffmpeg` on PATH (or `ADB` / `FFMPEG` env vars), a rooted camera, and
+`ADB_SERIAL` for multi-device setups.
 
 ```bat
-start_preview.bat
+start_preview.bat        :: relayed preview (one click on Windows)
+pano_live.bat            :: read-while-recording 2:1 preview
 ```
-
-Manual equivalent steps are in [`docs/00_START_HERE.en.md`](docs/00_START_HERE.en.md).
-
-### Live-read-from-LRF 2:1 preview (while recording)
-
-```bat
-pano_live.bat
-:: equivalent to
-py -3 tools\pc\r156_lrf_live2.py --file auto --secs 3600 --scale 1280
-```
-
-### Build the device-side probe (optional, for the hook approach)
-
-```sh
-sh probe/build.sh
-```
-
-The resulting `probe/libdcam_hook.so` is deployed to `/usr/lib/libdcam_hook.so` via bind mount;
-steps and rollback are in [`probe/README.md`](probe/README.md).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `osmo360/` | Python package: `transport` (adb/forwarding), `video` (reassembly/decode), `audio` (four-mic capture), `control` (camera control), `session` (self-built session), `pipeline` (one-shot chain), `live` (live stream) |
-| `probe/` | device-side C probe source, camera-side Python/Shell scripts, cross-compile script, rollback script |
-| `tools/pc/` | PC-side analysis & preview scripts (see [`tools/pc/README.md`](tools/pc/README.md)) |
-| `preview.py` | PC preview window + control console |
-| `samples/` | sample placeholder note; captures/streams/screenshots and other large files are not committed |
-| `docs/` | active guides, detailed theory, round archives |
+| `osmo360/` | Python package: `transport`, `video`, `audio`, `control`, `session`, `pipeline`, `live` |
+| `probe/` | On-device C probe, camera-side scripts, cross-compile and rollback |
+| `tools/pc/` | PC-side analysis and preview scripts |
+| `preview.py` | Preview window + console |
+| `docs/` | Onboarding, status, preview guide, 4K frame-rate deep dive |
 
-## Documentation
+## Docs
 
-- [Start Here (ZH)](docs/00_START_HERE.zh.md) · [Start Here (English)](docs/00_START_HERE.en.md)
-- [Status (ZH)](docs/01_STATUS.zh.md) · [Status (English)](docs/01_STATUS.en.md)
-- [Detailed Guide (ZH)](docs/preview-guide.zh.md) · [Detailed Guide (English)](docs/preview-guide.en.md)
-- [Round archives](docs/archive/): early reverse-engineering logs, paired ZH/EN (`.zh.md` / `.en.md`); some early scripts referenced there are not shipped with this repo
-
-## Dependencies
-
-Python third-party packages are listed in [`requirements.txt`](requirements.txt)
-(`numpy`, `opencv-python`). `adb` and `ffmpeg` are external binaries, not pip packages.
+- [Start Here (English)](docs/00_START_HERE.en.md) · [快速上手（中文）](docs/00_START_HERE.zh.md)
+- [Status (English)](docs/01_STATUS.en.md) · [状态与里程碑（中文）](docs/01_STATUS.zh.md)
+- [Detailed Guide (English)](docs/preview-guide.en.md) · [预览详解（中文）](docs/preview-guide.zh.md)
+- [4K panorama frame-rate 100/120 (English)](docs/fps-100-120.en.md) · [中文](docs/fps-100-120.zh.md)
 
 ## License
 
